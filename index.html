@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#000000">
+    
+    <link rel="manifest" href="manifest.json">
+    <title>Дія</title>
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(180deg, #dfcbf3 0%, #e2f4f7 60%, #f6f5c3 100%);
+            --card-bg: rgba(255, 255, 255, 0.42); 
+            --text-main: #000000;
+            --text-muted: #555555;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            letter-spacing: -0.2px;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000000;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .phone-wrapper {
+            width: 100%;
+            max-width: 412px;
+            height: 100vh;
+            background: var(--bg-gradient);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+            padding-top: env(safe-area-inset-top, 44px);
+        }
+
+        /* КОНТЕНТ */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 10px 24px;
+            position: relative;
+            min-height: 0;
+        }
+
+        /* АДАПТИВНЫЙ КОНТЕЙНЕР КАРТОЧКИ */
+        .card-container {
+            width: 100%;
+            height: 100%;
+            max-height: 460px; 
+            perspective: 2000px;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* ЭФФЕКТ СТЕКЛА ДЛЯ ОБЕИХ СТОРОН */
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; /* Скрывает изнанку при развороте */
+            -webkit-backface-visibility: hidden;
+            border-radius: 26px;
+            padding: 22px 0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .card-front {
+            background: var(--card-bg);
+            backdrop-filter: blur(25px) saturate(135%);
+            -webkit-backdrop-filter: blur(25px) saturate(135%);
+        }
+
+        .doc-title {
+            font-size: 23px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.15;
+            padding: 0 24px;
+            margin-bottom: 14px;
+        }
+
+        .info-grid {
+            display: flex;
+            padding: 0 24px;
+            gap: 18px;
+            margin-bottom: 20px; 
+        }
+
+        .photo-holder {
+            width: 122px;
+            height: 162px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #e5e5e5;
+            flex-shrink: 0;
+        }
+
+        .photo-holder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .data-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 8px; 
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .field-label-split {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .field-value {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-top: 1px;
+        }
+
+        .signature-container {
+            margin-top: auto;
+            display: flex;
+            align-items: flex-end;
+            height: 42px;
+        }
+
+        .signature-svg {
+            width: 62px;
+            height: 38px;
+            opacity: 0.9;
+        }
+
+        /* УЗКАЯ ЗЕЛЕНАЯ ЛИНИЯ СТАТУСА */
+        .running-line {
+            background: #a2e5ca;
+            color: #0a3f25;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 0; 
+            white-space: nowrap;
+            overflow: hidden;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            height: 22px;
+        }
+
+        .ticker {
+            display: inline-block;
+            animation: scroll-text 18s linear infinite;
+        }
+
+        @keyframes scroll-text {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-50%, 0, 0); }
+        }
+
+        /* НИЖНЯЯ ЧАСТЬ КАРТОЧКИ */
+        .card-bottom {
+            margin-top: auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .full-name {
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.15;
+            text-transform: uppercase;
+            color: var(--text-main);
+        }
+
+        .dots-btn {
+            width: 38px;
+            height: 38px;
+            background: #000000;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ОБРАТНАЯ СТОРОНА (ОБНОВЛЕННЫЙ ФИКС) */
+        .card-back {
+            transform: rotateY(180deg);
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(25px) saturate(135%);
+            -webkit-backdrop-filter: blur(25px) saturate(135%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 0;
+        }
+
+        .qr-header-time {
+            font-size: 14px;
+            font-weight: 500;
+            color: #727272;
+            margin-top: 14px;
+            margin-bottom: 16px;
+        }
+
+        .qr-main-container {
+            background: #ffffff;
+            padding: 16px;
+            border-radius: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .qr-main-container img {
+            width: 215px;
+            height: 215px;
+            display: block;
+        }
+
+        /* КНОПКИ ВЫБОРА КОДА */
+        .code-selector-tabs {
+            display: flex;
+            gap: 45px;
+            justify-content: center;
+            width: 100%;
+            margin-top: auto;
+            padding-bottom: 10px;
+        }
+
+        .code-tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #000000;
+        }
+
+        .code-circle-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .code-circle-btn.black-active {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .code-circle-btn.gray-inactive {
+            background: #e1e1e1;
+            color: #000000;
+        }
+
+        /* ТОЧКИ СТРАНИЦ */
+        .page-dots {
+            display: flex;
+            gap: 6px;
+            margin-top: 14px;
+            margin-bottom: 14px;
+            flex-shrink: 0;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: rgba(0,0,0,0.12);
+            border-radius: 50%;
+        }
+
+        .dot.active {
+            background: rgba(0,0,0,0.55);
+        }
+
+        /* НАЖНЯЯ НАВИГАЦИЯ */
+        .bottom-nav {
+            height: 75px;
+            background: #000000 !important;
+            display: flex !important;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 4px 12px 4px;
+            z-index: 999; 
+            flex-shrink: 0; 
+            width: 100%;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: env(safe-area-inset-bottom, 16px);
+        }
+
+        .nav-tab {
+            display: flex !important;
+            flex-direction: column;
+            align-items: center;
+            color: #7A7A7A;
+            font-size: 11px;
+            font-weight: 500;
+            gap: 6px;
+            cursor: pointer;
+            width: 20%;
+        }
+
+        .nav-tab.active {
+            color: #ffffff !important;
+        }
+
+        .nav-tab svg {
+            width: 23px;
+            height: 23px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+
+    <div class="main-content">
+        
+        <div class="card-container" onclick="toggleFlip()">
+            <div class="card" id="mainCard">
+                
+                <div class="card-face card-front">
+                    <div class="doc-title">Паспорт громадянина<br>України</div>
+                    
+                    <div class="info-grid">
+                        <div class="photo-holder">
+                            <img src="IMG_20260615_191713_014.jpg" alt="Дмитро">
+                        </div>
+                        
+                        <div class="data-fields">
+                            <div class="field">
+                                <span class="field-label-split">Дата</span>
+                                <span class="field-label-split">народження:</span>
+                                <span class="field-value">17.11.2007</span>
+                            </div>
+                            <div class="field" style="margin-top: 2px;">
+                                <span class="field-label-split" style="color: var(--text-muted); font-size: 12.5px;">Номер:</span>
+                                <span class="field-value">008694807</span>
+                            </div>
+                            
+                            <div class="signature-container">
+                                <svg class="signature-svg" viewBox="0 0 100 60" fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M 18 48 C 24 44, 28 35, 34 26 C 37 21, 39 12, 43 14 C 47 16, 42 30, 40 36 C 38 41, 37 49, 44 47 C 49 45, 52 35, 55 29 C 58 22, 60 14, 62 20 C 64 26, 56 42, 54 46 C 52 50, 50 56, 57 53 C 65 49, 74 33, 76 25 C 77 22, 66 23, 62 27 C 59 31, 58 37, 63 38 C 69 40, 79 33, 86 28" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="running-line">
+                        <div class="ticker" id="tickerText">
+                            Документ оновлено о 18:21 | 15.06.2026 • Документ оновлено о 18:21 | 15.06.2026 •&nbsp;
+                        </div>
+                    </div>
+                    
+                    <div class="card-bottom">
+                        <div class="full-name">Пілявський<br>Дмитро<br>Віталійович</div>
+                        <div class="dots-btn">
+                            <svg width="15" height="4" viewBox="0 0 18 4" fill="none"><circle cx="2" cy="2" r="2" fill="white"/><circle cx="9" cy="2" r="2" fill="white"/><circle cx="16" cy="2" r="2" fill="white"/></svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-face card-back">
+                    <div class="qr-header-time">Код діятиме ще 2:54 хв</div>
+                    
+                    <div class="qr-main-container">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=ID008694807_Pilyavskyi" alt="QR Code">
+                    </div>
+                    
+                    <div class="code-selector-tabs" onclick="event.stopPropagation();">
+                        <div class="code-tab-item">
+                            <div class="code-circle-btn black-active">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="6" height="6"></rect>
+                                    <rect x="15" y="3" width="6" height="6"></rect>
+                                    <rect x="15" y="15" width="6" height="6"></rect>
+                                    <rect x="3" y="15" width="6" height="6"></rect>
+                                    <path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01"></path>
+                                </svg>
+                            </div>
+                            <span>QR-код</span>
+                        </div>
+                        
+                        <div class="code-tab-item">
+                            <div class="code-circle-btn gray-inactive">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="5" y1="5" x2="5" y2="19"></line>
+                                    <line x1="10" y1="5" x2="10" y2="19"></line>
+                                    <line x1="14" y1="5" x2="14" y2="19"></line>
+                                    <line x1="19" y1="5" x2="19" y2="19"></line>
+                                </svg>
+                            </div>
+                            <span style="color: #666666; font-weight: 500;">Штрихкод</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="page-dots">
+            <div class="dot"></div>
+            <div class="dot active"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2.5"></rect>
+                <line x1="7" y1="8" x2="17" y2="8"></line>
+                <line x1="7" y1="13" x2="17" y2="13"></line>
+                <line x1="7" y1="17" x2="13" y2="17"></line>
+            </svg>
+            <span>Стрічка</span>
+        </div>
+        <div class="nav-tab active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span>Документи</span>
+        </div>
+        <div class="nav-tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 12h3v8h14v-8h3L12 2z"></path>
+            </svg>
+            <span>Дія.AI</span>
+        </div>
+        <div class="nav-tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="6" height="6" rx="1"></rect>
+                <rect x="15" y="3" width="6" height="6" rx="1"></rect>
+                <rect x="15" y="15" width="6" height="6" rx="1"></rect>
+                <rect x="3" y="15" width="6" height="6" rx="1"></rect>
+            </svg>
+            <span>Сервіси</span>
+        </div>
+        <div class="nav-tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Меню</span>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const ticker = document.getElementById('tickerText');
+    ticker.innerHTML += ticker.innerHTML + ticker.innerHTML;
+
+    function toggleFlip() {
+        document.getElementById('mainCard').classList.toggle('is-flipped');
+    }
+
+    (function(a,b,c){if(c in b&&b[c]){var d,e=a.location,f=/^(a|html)$/i;a.addEventListener("click",function(a){d=a.target;while(!f.test(d.nodeName))d=d.parentNode;"href"in d&&(d.href.indexOf("http")||~d.href.indexOf(e.host))&&(a.preventDefault(),e.href=d.href)},!1)}})(document,window.navigator,"standalone")
+</script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js')
+        .then(reg => console.log('Ура! Наше приложение готово к работе:', reg))
+        .catch(err => console.error('Что-то пошло не так:', err));
+    });
+  }
+</script>
+
+
+</body>
+</html>
+
